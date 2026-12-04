@@ -297,7 +297,10 @@ export default function AppsScreen() {
                           { color: colors.foreground },
                         ]}
                       >
-                        {app.app_name?.trim() || "Deriv app"} · {app.app_id}
+                        {app.app_name?.trim()
+                          ? `${app.app_name.trim()} · `
+                          : ""}
+                        {app.app_id}
                       </Text>
                       <Text
                         style={[
@@ -349,7 +352,7 @@ export default function AppsScreen() {
                               { color: colors.foreground },
                             ]}
                           >
-                            {app.app_name?.trim() || "Deriv app"}
+                            {app.app_name?.trim()}
                           </Text>
                           <Text
                             style={[

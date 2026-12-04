@@ -1,7 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import {
   ActionButton,
@@ -13,32 +12,19 @@ import {
   SectionTitle,
   StatusPill,
 } from "@/components/ui";
+import { getMonthLabel, useAppPerformance } from "@/hooks/useAppPerformance";
 import { useColors } from "@/hooks/useColors";
 import { useAuth } from "@/lib/auth";
 import { useCurrencyDisplay } from "@/lib/currencyDisplay";
 import { formatKes } from "@/lib/exchangeRates";
 import {
-  DateRange,
-  fetchMarkupStatistics,
   formatUsd,
   friendlyApiError,
-  getCurrentMonthDateRange,
-  getPreviousMonthDateRange,
 } from "@/lib/deriv";
 import {
-  AppForecast,
   buildAppForecasts,
   calculateCommissionPerformance,
-  getComparablePreviousMonthRange,
 } from "@/lib/performance";
-
-function getMonthLabel(range: DateRange): string {
-  return new Intl.DateTimeFormat(undefined, {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${range.start}T00:00:00.000Z`));
-}
 
 function ForecastMetric({
   label,
@@ -70,47 +56,16 @@ export default function AppsScreen() {
   const { session, isReady } = useAuth();
   const { showKesConversions, exchangeRate, formatUsdAmount } =
     useCurrencyDisplay();
-  const currentRange = getCurrentMonthDateRange();
-  const previousRange = getPreviousMonthDateRange();
-  const currentMonthStart = new Date(`${currentRange.start}T00:00:00.000Z`);
-  const currentMonthEnd = new Date(`${currentRange.end}T00:00:00.000Z`);
-  const daysElapsed = currentMonthEnd.getUTCDate();
-  const daysInMonth = new Date(
-    Date.UTC(
-      currentMonthStart.getUTCFullYear(),
-      currentMonthStart.getUTCMonth() + 1,
-      0,
-    ),
-  ).getUTCDate();
+  const {
+    currentRange,
+    previousRange,
+    comparablePreviousMonth,
+    daysElapsed,
+    daysInMonth,
+    query,
+  } = useAppPerformance(session);
   const currentMonthLabel = getMonthLabel(currentRange);
   const previousMonthLabel = getMonthLabel(previousRange);
-  const comparablePreviousMonth = getComparablePreviousMonthRange(
-    previousRange,
-    daysElapsed,
-  );
-  const query = useQuery({
-    queryKey: [
-      "app-performance-forecast",
-      session?.id,
-      currentRange.start,
-      currentRange.end,
-      previousRange.start,
-      previousRange.end,
-      comparablePreviousMonth.range.start,
-      comparablePreviousMonth.range.end,
-    ],
-    queryFn: async () => {
-      const [current, previous, previousComparable] = await Promise.all([
-        fetchMarkupStatistics(session!, currentRange),
-        fetchMarkupStatistics(session!, previousRange),
-        fetchMarkupStatistics(session!, comparablePreviousMonth.range),
-      ]);
-      return { current, previous, previousComparable };
-    },
-    enabled: Boolean(session),
-    retry: false,
-    staleTime: 60_000,
-  });
 
   if (!isReady) {
     return (
@@ -404,15 +359,17 @@ export default function AppsScreen() {
                 >
                   <View style={styles.appHeader}>
                     <View style={styles.appIdentity}>
-                      <Text
-                        numberOfLines={1}
-                        style={[
-                          styles.appName,
-                          { color: colors.foreground },
-                        ]}
-                      >
-                        {app.appName}
-                      </Text>
+                      {app.appName ? (
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            styles.appName,
+                            { color: colors.foreground },
+                          ]}
+                        >
+                          {app.appName}
+                        </Text>
+                      ) : null}
                       <Text
                         style={[
                           styles.appId,

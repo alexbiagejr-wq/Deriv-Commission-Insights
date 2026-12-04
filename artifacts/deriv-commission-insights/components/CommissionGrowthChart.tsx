@@ -256,7 +256,13 @@ export function CommissionGrowthChart({ session }: { session: DerivSession }) {
               </View>
             </View>
           ) : null}
-          <CandlesChart candles={candles} interval={interval} />
+          <CandlesChart
+            key={interval}
+            candles={candles}
+            interval={interval}
+            showKesConversions={showKesConversions}
+            exchangeRate={exchangeRate}
+          />
         </>
       ) : (
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
@@ -270,12 +276,17 @@ export function CommissionGrowthChart({ session }: { session: DerivSession }) {
 function CandlesChart({
   candles,
   interval,
+  showKesConversions,
+  exchangeRate,
 }: {
   candles: CommissionCandle[];
   interval: CandleInterval;
+  showKesConversions: boolean;
+  exchangeRate: number | undefined;
 }) {
   const colors = useColors();
   const [viewportWidth, setViewportWidth] = useState(320);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const chartHeight = 210;
   const chartWidth = viewportWidth;
   const axisWidth = Math.min(44, chartWidth * 0.16);
@@ -301,6 +312,38 @@ function CandlesChart({
   ];
   const onLayout = (event: LayoutChangeEvent) =>
     setViewportWidth(event.nativeEvent.layout.width);
+  const selectCandleAt = (x: number) => {
+    if (slotWidth <= 0) return;
+    setSelectedIndex(
+      Math.max(0, Math.min(candles.length - 1, Math.floor(x / slotWidth))),
+    );
+  };
+  const selectedCandle =
+    selectedIndex === null ? null : candles[selectedIndex] ?? null;
+  const tooltipWidth = Math.min(140, plotWidth);
+  const tooltipHeight = showKesConversions ? 49 : 38;
+  const tooltipTop = selectedCandle
+    ? Math.max(
+        2,
+        Math.min(
+          yFor(selectedCandle.close) - tooltipHeight - 8,
+          plotBottom - tooltipHeight,
+        ),
+      )
+    : 2;
+  const tooltipLeft =
+    selectedIndex === null
+      ? axisWidth
+      : Math.max(
+          axisWidth,
+          Math.min(
+            axisWidth +
+              slotWidth * selectedIndex +
+              slotWidth / 2 -
+              tooltipWidth / 2,
+            chartWidth - tooltipWidth,
+          ),
+        );
 
   return (
     <View style={styles.chartViewport} onLayout={onLayout}>
@@ -342,6 +385,7 @@ function CandlesChart({
             interval === "monthly" ||
             index % 5 === 0 ||
             index === candles.length - 1;
+          const selected = selectedIndex === index;
 
           return (
             <React.Fragment key={`${candle.period}-${index}`}>
@@ -360,6 +404,8 @@ function CandlesChart({
                 height={bodyHeight}
                 rx={2}
                 fill={candleColor}
+                stroke={selected ? colors.foreground : undefined}
+                strokeWidth={selected ? 1.5 : 0}
               />
               {showLabel ? (
                 <SvgText
@@ -375,7 +421,79 @@ function CandlesChart({
             </React.Fragment>
           );
         })}
+        {selectedIndex !== null ? (
+          <Line
+            x1={axisWidth + slotWidth * selectedIndex + slotWidth / 2}
+            y1={plotTop}
+            x2={axisWidth + slotWidth * selectedIndex + slotWidth / 2}
+            y2={plotBottom}
+            stroke={colors.primary}
+            strokeWidth={1}
+            strokeDasharray="3 3"
+            opacity={0.65}
+          />
+        ) : null}
       </Svg>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          selectedCandle
+            ? `${selectedCandle.period}: ${formatUsd(selectedCandle.close)} commission`
+            : "Touch or hover over the chart to see commission amounts"
+        }
+        onPress={(event) => selectCandleAt(event.nativeEvent.locationX)}
+        onPointerMove={(event) => selectCandleAt(event.nativeEvent.offsetX)}
+        onTouchStart={(event) => selectCandleAt(event.nativeEvent.locationX)}
+        onTouchMove={(event) => selectCandleAt(event.nativeEvent.locationX)}
+        style={[
+          styles.barHitTargets,
+          {
+            left: axisWidth,
+            top: plotTop,
+            width: plotWidth,
+            height: plotHeight,
+          },
+        ]}
+      />
+      {selectedCandle ? (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.valueTooltip,
+            {
+              left: tooltipLeft,
+              top: tooltipTop,
+              backgroundColor: colors.primary,
+            },
+          ]}
+        >
+          <Text
+            numberOfLines={1}
+            style={[styles.tooltipPeriod, { color: colors.primaryForeground }]}
+          >
+            {selectedCandle.period}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={[styles.tooltipValue, { color: colors.primaryForeground }]}
+          >
+            {formatUsd(selectedCandle.close)}
+          </Text>
+          {showKesConversions ? (
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.tooltipConversion,
+                { color: colors.primaryForeground },
+              ]}
+            >
+              {exchangeRate === undefined
+                ? "KSh rate unavailable"
+                : formatKes(selectedCandle.close * exchangeRate)}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -389,7 +507,27 @@ function formatAxisValue(value: number): string {
 
 const styles = StyleSheet.create({
   panel: { padding: 18, gap: 15 },
-  chartViewport: { width: "100%", overflow: "hidden" },
+  chartViewport: {
+    width: "100%",
+    overflow: "hidden",
+    position: "relative",
+  },
+  barHitTargets: {
+    position: "absolute",
+  },
+  valueTooltip: {
+    position: "absolute",
+    top: 2,
+    maxWidth: 140,
+    minWidth: 92,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 9,
+    gap: 1,
+  },
+  tooltipPeriod: { fontFamily: "Inter_500Medium", fontSize: 9 },
+  tooltipValue: { fontFamily: "Inter_700Bold", fontSize: 12 },
+  tooltipConversion: { fontFamily: "Inter_500Medium", fontSize: 9 },
   heading: {
     flexDirection: "row",
     alignItems: "center",

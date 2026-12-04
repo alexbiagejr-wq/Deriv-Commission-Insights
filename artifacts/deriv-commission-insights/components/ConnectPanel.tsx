@@ -53,7 +53,7 @@ export function ConnectPanel() {
             Connect with an API token
           </Text>
           <Text style={[styles.description, { color: colors.mutedForeground }]}>
-            Requires application_read permission.
+            Requires read and application_read permissions.
           </Text>
         </View>
       </View>

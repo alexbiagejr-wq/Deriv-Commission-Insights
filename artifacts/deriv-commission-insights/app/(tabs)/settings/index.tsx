@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import {
@@ -18,15 +19,29 @@ import {
   Panel,
   StatusPill,
 } from "@/components/ui";
+import { useAppPerformance } from "@/hooks/useAppPerformance";
 import { useColors } from "@/hooks/useColors";
 import { useAuth } from "@/lib/auth";
 import { useCurrencyDisplay } from "@/lib/currencyDisplay";
+import { friendlyApiError } from "@/lib/deriv";
+import { buildAppForecasts } from "@/lib/performance";
+import { fetchRegisteredApps } from "@/lib/registeredApps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function SettingsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { isReady, session, settings, disconnect } = useAuth();
+  const { isReady, session, disconnect } = useAuth();
+  const appPerformance = useAppPerformance(session);
+  const registeredAppsQuery = useQuery({
+    queryKey: ["token-registered-apps", session?.id],
+    queryFn: () => fetchRegisteredApps(session!),
+    enabled: Boolean(session),
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+  });
   const {
     showKesConversions,
     preferenceReady,
@@ -66,6 +81,36 @@ export default function SettingsScreen() {
       });
     }
   };
+
+  const appIds = new Map<string, string>();
+  for (const app of registeredAppsQuery.data ?? []) {
+    appIds.set(app.appId, app.name);
+  }
+  if (appPerformance.query.data) {
+    const { current, previous, previousComparable } =
+      appPerformance.query.data;
+    const projectedApps = buildAppForecasts(
+      current.breakdown,
+      previous.breakdown,
+      previousComparable.breakdown,
+      appPerformance.daysElapsed,
+      appPerformance.daysInMonth,
+      appPerformance.comparablePreviousMonth.days,
+    );
+    for (const app of projectedApps) {
+      if (!appIds.has(app.appId)) {
+        appIds.set(app.appId, app.appName);
+      }
+    }
+  }
+  const registeredApps = Array.from(appIds, ([appId, name]) => ({
+    appId,
+    name,
+  }));
+  const appIdsLoading =
+    registeredAppsQuery.isLoading || appPerformance.query.isLoading;
+  const appIdsError =
+    registeredAppsQuery.error ?? appPerformance.query.error;
 
   if (!isReady) {
     return (
@@ -152,19 +197,48 @@ export default function SettingsScreen() {
         ) : null}
       </Panel>
 
-      <View style={styles.appDetails}>
-        <View style={styles.appDetail}>
-          <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>
-            APP ID
-          </Text>
+      <Panel style={styles.appDetails}>
+        <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>
+          REGISTERED APP IDS
+        </Text>
+        {!session ? (
           <Text
-            selectable
-            style={[styles.appDetailValue, { color: colors.foreground }]}
+            style={[styles.appDetailValue, { color: colors.mutedForeground }]}
           >
-            {settings.appId}
+            Connect an API token to load its registered app IDs.
           </Text>
-        </View>
-      </View>
+        ) : registeredApps.length > 0 ? (
+          <View style={styles.appIdList}>
+            {registeredApps.map((app) => (
+              <Text
+                key={app.appId}
+                selectable
+                style={[styles.appDetailValue, { color: colors.foreground }]}
+              >
+                {app.appId}
+                {app.name && app.name !== "Deriv app" ? ` · ${app.name}` : ""}
+              </Text>
+            ))}
+          </View>
+        ) : appIdsLoading ? (
+          <ActivityIndicator
+            accessibilityLabel="Loading registered app IDs"
+            color={colors.primary}
+            size="small"
+          />
+        ) : appIdsError ? (
+          <InlineMessage tone="error">
+            Could not load registered app IDs:{" "}
+            {friendlyApiError(appIdsError)}
+          </InlineMessage>
+        ) : (
+          <Text
+            style={[styles.appDetailValue, { color: colors.mutedForeground }]}
+          >
+            No registered apps found for this API token.
+          </Text>
+        )}
+      </Panel>
 
       {message ? (
         <InlineMessage tone={message.tone}>{message.text}</InlineMessage>
@@ -296,7 +370,8 @@ const styles = StyleSheet.create({
   },
   connectionText: { flex: 1 },
   panelTitle: { fontFamily: "Inter_700Bold", fontSize: 16 },
-  appDetails: { gap: 12, paddingHorizontal: 4 },
+  appDetails: { gap: 8 },
+  appIdList: { gap: 7 },
   fieldLabel: { fontFamily: "Inter_700Bold", fontSize: 10, letterSpacing: 1 },
   appDetail: { gap: 6 },
   appDetailValue: { fontFamily: "Inter_600SemiBold", fontSize: 14 },

@@ -133,7 +133,7 @@ export function buildAppForecasts(
         periodData.current?.app_name?.trim() ||
         periodData.previous?.app_name?.trim() ||
         periodData.comparable?.app_name?.trim() ||
-        "Deriv app",
+        "",
       currentMonth,
       previousMonth,
       previousComparable: previousComparableAmount,
