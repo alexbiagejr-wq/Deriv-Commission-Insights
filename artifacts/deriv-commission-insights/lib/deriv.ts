@@ -81,6 +81,11 @@ export function getCurrentMonthDateRange(): DateRange {
   return getMonthDateRange(now.getUTCMonth(), now.getUTCFullYear());
 }
 
+export function getPreviousMonthDateRange(): DateRange {
+  const now = new Date();
+  return getMonthDateRange(now.getUTCMonth() - 1, now.getUTCFullYear());
+}
+
 export function getTodayDateRange(): DateRange {
   const today = new Date().toISOString().slice(0, 10);
   return { start: today, end: today };

@@ -99,6 +99,8 @@ export function InstallAppButton() {
           styles.button,
           {
             backgroundColor: colors.primary,
+            shadowColor: colors.shadow,
+            shadowOpacity: pressed ? 0.14 : 0.24,
             opacity: pressed ? 0.82 : 1,
           },
         ]}
@@ -113,7 +115,11 @@ export function InstallAppButton() {
           accessibilityLiveRegion="polite"
           style={[
             styles.instructions,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              shadowColor: colors.shadow,
+            },
           ]}
         >
           <Text style={[styles.instructionsText, { color: colors.foreground }]}>
@@ -150,9 +156,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     borderRadius: 13,
     elevation: 4,
-    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.24,
     shadowRadius: 4,
   },
   buttonText: { fontFamily: "Inter_600SemiBold", fontSize: 12 },
@@ -165,6 +170,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
     elevation: 5,
+    shadowOffset: { width: 5, height: 5 },
+    shadowOpacity: 0.28,
+    shadowRadius: 10,
   },
   instructionsText: {
     flex: 1,

@@ -59,6 +59,8 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
             {
               top: insets.top + 16,
               backgroundColor: colors.card,
+              borderColor: colors.border,
+              shadowColor: colors.shadow,
               opacity: pressed ? 0.8 : 1,
             },
           ]}
@@ -82,6 +84,8 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
             styles.button,
             {
               backgroundColor: colors.primary,
+              borderColor: colors.primary,
+              shadowColor: colors.shadow,
               opacity: pressed ? 0.9 : 1,
               transform: [{ scale: pressed ? 0.98 : 1 }],
             },
@@ -199,7 +203,8 @@ const styles = StyleSheet.create({
     right: 16,
     width: 44,
     height: 44,
-    borderRadius: 8,
+    borderRadius: 14,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -207,17 +212,17 @@ const styles = StyleSheet.create({
   },
   button: {
     paddingVertical: 16,
-    borderRadius: 8,
+    borderRadius: 16,
+    borderWidth: 1,
     paddingHorizontal: 24,
     minWidth: 200,
-    shadowColor: '#000',
     shadowOffset: {
-      width: 0,
-      height: 2,
+      width: 4,
+      height: 4,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOpacity: 0.26,
+    shadowRadius: 9,
+    elevation: 4,
   },
   buttonText: {
     fontWeight: '600',

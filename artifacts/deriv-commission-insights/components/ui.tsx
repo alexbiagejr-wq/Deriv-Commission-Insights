@@ -106,7 +106,16 @@ export function Panel({
         {
           backgroundColor: colors.card,
           borderColor: colors.border,
+          borderTopColor: colors.highlight,
+          borderLeftColor: colors.highlight,
+          borderBottomColor: colors.borderShade,
+          borderRightColor: colors.borderShade,
           borderRadius: colors.radius,
+          shadowColor: colors.shadow,
+          shadowOffset: { width: 6, height: 6 },
+          shadowOpacity: 0.3,
+          shadowRadius: 12,
+          elevation: 5,
         },
         style,
       ]}
@@ -151,7 +160,15 @@ export function ActionButton({
       disabled={disabled || busy}
       style={({ pressed }) => [
         styles.actionButton,
-        { backgroundColor: background, opacity: pressed ? 0.85 : 1 },
+        {
+          backgroundColor: background,
+          borderColor: variant === "secondary" ? colors.highlight : colors.primary,
+          shadowColor: colors.shadow,
+          shadowOpacity: pressed ? 0.16 : 0.3,
+          elevation: pressed ? 1 : 4,
+          opacity: pressed ? 0.9 : 1,
+          transform: pressed ? [{ translateY: 2 }] : undefined,
+        },
         (disabled || busy) && styles.disabled,
       ]}
     >
@@ -189,6 +206,7 @@ export function StatusPill({
         styles.pill,
         {
           backgroundColor: tone === 'good' ? colors.secondary : colors.muted,
+          borderColor: colors.borderShade,
         },
       ]}
     >
@@ -219,7 +237,12 @@ export function InlineMessage({
         ? `${colors.primary}12`
         : colors.muted;
   return (
-    <View style={[styles.message, { backgroundColor: background }]}>
+    <View
+      style={[
+        styles.message,
+        { backgroundColor: background, borderColor: colors.borderShade },
+      ]}
+    >
       <Feather
         name={tone === 'error' ? 'alert-circle' : tone === 'success' ? 'check-circle' : 'info'}
         size={16}
@@ -294,7 +317,11 @@ export function PeriodPicker({
         onPress={() => setMonthPickerOpen(true)}
         style={[
           styles.monthSelector,
-          { backgroundColor: colors.muted, borderColor: colors.border },
+          {
+            backgroundColor: colors.muted,
+            borderColor: colors.border,
+            shadowColor: colors.shadow,
+          },
         ]}
       >
         <Text style={[styles.monthSelectorText, { color: colors.foreground }]}>
@@ -406,7 +433,11 @@ function MonthPickerModal({
           accessibilityViewIsModal
           style={[
             styles.monthPickerPanel,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              shadowColor: colors.shadow,
+            },
           ]}
         >
           <Text style={[styles.calendarTitle, { color: colors.foreground }]}>
@@ -477,6 +508,7 @@ function DateSelectionButton({
           {
             backgroundColor: colors.card,
             borderColor: error ? colors.destructive : colors.border,
+            shadowColor: colors.shadow,
           },
         ]}
       >
@@ -537,7 +569,11 @@ function CalendarModal({
           accessibilityViewIsModal
           style={[
             styles.calendarPanel,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              shadowColor: colors.shadow,
+            },
           ]}
         >
           <View style={styles.calendarHeader}>
@@ -699,11 +735,14 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 17,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 9,
+    shadowOffset: { width: 4, height: 4 },
+    shadowRadius: 8,
   },
   actionText: {
     fontFamily: 'Inter_600SemiBold',
@@ -714,6 +753,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
+    borderWidth: 1,
     gap: 7,
     borderRadius: 99,
     paddingHorizontal: 10,
@@ -730,6 +770,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 9,
     borderRadius: 13,
+    borderWidth: 1,
     padding: 12,
   },
   messageText: {
@@ -747,6 +788,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 0.24,
+    shadowRadius: 6,
+    elevation: 2,
   },
   monthSelectorText: {
     fontFamily: 'Inter_600SemiBold',
@@ -759,6 +804,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 16,
     gap: 12,
+    shadowOffset: { width: 6, height: 6 },
+    shadowOpacity: 0.32,
+    shadowRadius: 12,
+    elevation: 6,
   },
   monthPickerGrid: {
     flexDirection: 'row',
@@ -797,6 +846,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 0.24,
+    shadowRadius: 6,
+    elevation: 2,
   },
   dateDay: {
     fontFamily: 'Inter_700Bold',
@@ -816,6 +869,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 16,
     gap: 12,
+    shadowOffset: { width: 6, height: 6 },
+    shadowOpacity: 0.32,
+    shadowRadius: 12,
+    elevation: 6,
   },
   calendarHeader: {
     flexDirection: 'row',

@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "deriv-commission-insights",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false
     },
@@ -24,7 +24,7 @@
           "image": "./assets/images/icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#f2f6f2"
+          "backgroundColor": "#E8E2D8"
         }
       ]
     ],

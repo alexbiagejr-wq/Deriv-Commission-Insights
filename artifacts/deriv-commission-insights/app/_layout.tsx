@@ -8,7 +8,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AuthProvider, useAuth } from "@/lib/auth";
-import { ThemeProvider } from "@/lib/theme";
+import { CurrencyDisplayProvider } from "@/lib/currencyDisplay";
 import Head from "expo-router/head";
 import {
   Inter_400Regular,
@@ -81,22 +81,22 @@ export default function RootLayout() {
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="Deriv Insights" />
-        <meta name="theme-color" content="#f2f6f2" />
+        <meta name="theme-color" content="#E8E2D8" />
       </Head>
       <SafeAreaProvider>
-        <ThemeProvider>
-          <ErrorBoundary>
-            <QueryClientProvider client={queryClient}>
-              <GestureHandlerRootView>
-                <KeyboardProvider>
-                  <AuthProvider>
+        <ErrorBoundary>
+          <QueryClientProvider client={queryClient}>
+            <GestureHandlerRootView>
+              <KeyboardProvider>
+                <AuthProvider>
+                  <CurrencyDisplayProvider>
                     <RootLayoutNav />
-                  </AuthProvider>
-                </KeyboardProvider>
-              </GestureHandlerRootView>
-            </QueryClientProvider>
-          </ErrorBoundary>
-        </ThemeProvider>
+                  </CurrencyDisplayProvider>
+                </AuthProvider>
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </QueryClientProvider>
+        </ErrorBoundary>
       </SafeAreaProvider>
     </>
   );

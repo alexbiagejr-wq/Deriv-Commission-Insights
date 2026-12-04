@@ -79,7 +79,11 @@ export function FloatingWhatsApp() {
         onPress={() => void handlePress()}
         style={({ pressed }) => [
           styles.button,
-          { backgroundColor: "#25D366", opacity: pressed ? 0.82 : 1 },
+          {
+            backgroundColor: "#25D366",
+            shadowColor: colors.shadow,
+            opacity: pressed ? 0.82 : 1,
+          },
         ]}
       >
         <FontAwesome name="whatsapp" size={29} color="#fff" />
@@ -104,7 +108,6 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
     shadowRadius: 5,

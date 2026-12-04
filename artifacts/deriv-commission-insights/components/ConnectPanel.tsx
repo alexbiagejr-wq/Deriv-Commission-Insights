@@ -50,7 +50,7 @@ export function ConnectPanel() {
             Connect with an API token
           </Text>
           <Text style={[styles.description, { color: colors.mutedForeground }]}>
-            Partner reporting needs the application_read permission.
+            Requires application_read permission.
           </Text>
         </View>
       </View>
@@ -61,6 +61,7 @@ export function ConnectPanel() {
           {
             backgroundColor: colors.background,
             borderColor: colors.input,
+            shadowColor: colors.shadow,
           },
         ]}
       >
@@ -138,6 +139,10 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     flexDirection: 'row',
     alignItems: 'center',
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 2,
   },
   input: {
     flex: 1,

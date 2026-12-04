@@ -10,6 +10,8 @@ import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";
 import { useQuery } from "@tanstack/react-query";
 import { InlineMessage, LoadingBlock, Panel } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
+import { useCurrencyDisplay } from "@/lib/currencyDisplay";
+import { formatKes } from "@/lib/exchangeRates";
 import {
   DateRange,
   DerivSession,
@@ -135,6 +137,7 @@ function toCandles(
 
 export function CommissionGrowthChart({ session }: { session: DerivSession }) {
   const colors = useColors();
+  const { showKesConversions, exchangeRate } = useCurrencyDisplay();
   const [interval, setInterval] = useState<CandleInterval>("monthly");
   const today = new Date().toISOString().slice(0, 10);
   const query = useQuery({
@@ -221,6 +224,18 @@ export function CommissionGrowthChart({ session }: { session: DerivSession }) {
                 >
                   {formatUsd(latest.close)}
                 </Text>
+                {showKesConversions ? (
+                  <Text
+                    style={[
+                      styles.latestConversion,
+                      { color: colors.mutedForeground },
+                    ]}
+                  >
+                    {exchangeRate === undefined
+                      ? "KSh rate unavailable"
+                      : formatKes(latest.close * exchangeRate)}
+                  </Text>
+                ) : null}
               </View>
               <View style={styles.growth}>
                 <Text style={[styles.growthValue, { color: colors.primary }]}>
@@ -242,17 +257,6 @@ export function CommissionGrowthChart({ session }: { session: DerivSession }) {
             </View>
           ) : null}
           <CandlesChart candles={candles} interval={interval} />
-          <View style={styles.legend}>
-            <View
-              style={[styles.legendSwatch, { backgroundColor: colors.primary }]}
-            />
-            <Text
-              style={[styles.legendText, { color: colors.mutedForeground }]}
-            >
-              Green candles show the commission total for each period, rising
-              from zero
-            </Text>
-          </View>
         </>
       ) : (
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
@@ -327,6 +331,7 @@ function CandlesChart({
         })}
         {candles.map((candle, index) => {
           const x = axisWidth + slotWidth * index + slotWidth / 2;
+          const candleColor = colors.chart[index % colors.chart.length];
           const highY = yFor(candle.high);
           const lowY = yFor(candle.low);
           const openY = yFor(candle.open);
@@ -345,7 +350,7 @@ function CandlesChart({
                 y1={highY}
                 x2={x}
                 y2={lowY}
-                stroke={colors.primary}
+                stroke={candleColor}
                 strokeWidth={1.5}
               />
               <Rect
@@ -354,7 +359,7 @@ function CandlesChart({
                 width={candleWidth}
                 height={bodyHeight}
                 rx={2}
-                fill={colors.primary}
+                fill={candleColor}
               />
               {showLabel ? (
                 <SvgText
@@ -418,15 +423,8 @@ const styles = StyleSheet.create({
   latestCopy: { gap: 3 },
   latestLabel: { fontFamily: "Inter_700Bold", fontSize: 9, letterSpacing: 0.8 },
   latestValue: { fontFamily: "Inter_700Bold", fontSize: 19 },
+  latestConversion: { fontFamily: "Inter_500Medium", fontSize: 10 },
   growth: { alignItems: "flex-end", gap: 3 },
   growthValue: { fontFamily: "Inter_700Bold", fontSize: 17 },
   growthLabel: { fontFamily: "Inter_400Regular", fontSize: 9 },
-  legend: { flexDirection: "row", alignItems: "center", gap: 7 },
-  legendSwatch: { width: 9, height: 9, borderRadius: 3 },
-  legendText: {
-    flex: 1,
-    fontFamily: "Inter_400Regular",
-    fontSize: 9,
-    lineHeight: 14,
-  },
 });
