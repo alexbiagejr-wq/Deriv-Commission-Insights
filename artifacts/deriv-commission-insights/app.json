@@ -4,7 +4,7 @@
     "slug": "deriv-commission-insights",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/deriv-commission-insight.png",
     "scheme": "deriv-commission-insights",
     "userInterfaceStyle": "light",
     "ios": {
@@ -13,7 +13,7 @@
     "android": {},
     "web": {
       "output": "static",
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/deriv-commission-insight.png"
     },
     "plugins": [
       "expo-router",
@@ -21,7 +21,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/icon.png",
+          "image": "./assets/images/deriv-commission-insight.png",
           "imageWidth": 180,
           "resizeMode": "contain",
           "backgroundColor": "#E8E2D8"

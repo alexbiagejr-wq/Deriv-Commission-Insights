@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { Feather } from '@expo/vector-icons';
 import { CommissionGrowthChart } from '@/components/CommissionGrowthChart';
@@ -162,36 +162,25 @@ export default function OverviewScreen() {
       onRefresh={() => void refresh()}
     >
       <View style={styles.overviewHeader}>
-        <View
-          accessibilityLabel="Powered by DBOTPULSE.SITE"
-          style={[
-            styles.poweredBy,
-            { backgroundColor: colors.secondary, borderColor: colors.border },
-          ]}
-        >
-          <Feather name="zap" size={12} color={colors.primary} />
-          <Text
-            style={[styles.poweredByLabel, { color: colors.mutedForeground }]}
-          >
-            POWERED BY
-          </Text>
-          <View
-            style={[styles.brandDivider, { backgroundColor: colors.border }]}
+        <View style={styles.overviewTitleRow}>
+          <Image
+            accessibilityLabel="Deriv Commission Insight app logo"
+            source={require('../../assets/images/deriv-commission-insight.png')}
+            style={styles.appLogo}
           />
-          <Text style={[styles.brandName, { color: colors.primary }]}>
-            DBOTPULSE.SITE
-          </Text>
-        </View>
-        <PageHeader
-          eyebrow="DERIV PARTNER INSIGHTS"
-          title="Commission overview"
-          trailing={
-            <StatusPill
-              label={session ? 'Connected' : 'Not connected'}
-              tone={session ? 'good' : 'warning'}
+          <View style={styles.pageHeaderWrap}>
+            <PageHeader
+              eyebrow="DERIV PARTNER INSIGHTS"
+              title="Commission overview"
+              trailing={
+                <StatusPill
+                  label={session ? 'Connected' : 'Not connected'}
+                  tone={session ? 'good' : 'warning'}
+                />
+              }
             />
-          }
-        />
+          </View>
+        </View>
       </View>
 
       {!session ? (
@@ -445,27 +434,13 @@ export default function OverviewScreen() {
 
 const styles = StyleSheet.create({
   overviewHeader: { gap: 9 },
-  poweredBy: {
-    alignSelf: 'flex-start',
-    minHeight: 30,
+  overviewTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderRadius: 10,
+    gap: 12,
   },
-  poweredByLabel: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 8,
-    letterSpacing: 1,
-  },
-  brandDivider: { width: 1, height: 12 },
-  brandName: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 10,
-    letterSpacing: 0.6,
-  },
+  appLogo: { width: 58, height: 58, borderRadius: 17 },
+  pageHeaderWrap: { flex: 1, minWidth: 0 },
   activitySummary: { padding: 20 },
   activitySummaryRow: {
     flexDirection: 'row',

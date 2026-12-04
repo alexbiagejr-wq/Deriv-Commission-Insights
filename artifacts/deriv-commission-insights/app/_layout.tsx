@@ -76,8 +76,8 @@ export default function RootLayout() {
   return (
     <>
       <Head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="apple-touch-icon" href="/app-icon-192.png" />
+        <link rel="icon" type="image/png" href="/deriv-favicon.png" />
+        <link rel="apple-touch-icon" href="/deriv-icon-192.png" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="Deriv Insights" />

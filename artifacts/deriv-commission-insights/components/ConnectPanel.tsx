@@ -3,6 +3,7 @@ import {
   Keyboard,
   Platform,
   Pressable,
+  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -42,9 +43,11 @@ export function ConnectPanel() {
   return (
     <Panel style={styles.panel}>
       <View style={styles.intro}>
-        <View style={[styles.iconBadge, { backgroundColor: colors.secondary }]}>
-          <Text style={[styles.iconText, { color: colors.primary }]}>D</Text>
-        </View>
+        <Image
+          accessibilityLabel="Deriv Commission Insight app logo"
+          source={require('../assets/images/deriv-commission-insight.png')}
+          style={styles.iconBadge}
+        />
         <View style={styles.introCopy}>
           <Text style={[styles.title, { color: colors.foreground }]}>
             Connect with an API token
@@ -121,14 +124,7 @@ export function ConnectPanel() {
 const styles = StyleSheet.create({
   panel: { padding: 20, gap: 13 },
   intro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconBadge: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconText: { fontFamily: 'Inter_700Bold', fontSize: 21 },
+  iconBadge: { width: 52, height: 52, borderRadius: 15 },
   introCopy: { flex: 1, gap: 4 },
   title: { fontFamily: 'Inter_700Bold', fontSize: 16 },
   description: { fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 17 },
